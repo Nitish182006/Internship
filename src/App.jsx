@@ -3,6 +3,7 @@ import './App.css'
 import Dashboard from './components/Dashboard'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
+import ChatbotWidget from './components/ChatbotWidget'
 import {
   addStudentRequest,
   deleteStudentRequest,
@@ -115,6 +116,7 @@ export default function App({ allowMutations = false, adminMode = false }) {
         totalStudents={students.length}
         visibleStudents={filteredStudents.length}
       />
+      <ChatbotWidget />
     </div>
   )
 }
