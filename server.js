@@ -191,6 +191,43 @@ app.get('/', (request, response) => {
   })
 })
 
+app.post('/api/auth/register', (request, response) => {
+  const name = typeof request.body.name === 'string' ? request.body.name.trim() : ''
+  const email = typeof request.body.email === 'string' ? request.body.email.trim().toLowerCase() : ''
+  const password = typeof request.body.password === 'string' ? request.body.password : ''
+
+  if (name.length < 2) {
+    return response.status(400).json({ error: 'Please enter your full name.' })
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return response.status(400).json({ error: 'Please enter a valid email address.' })
+  }
+  if (password.length < 6) {
+    return response.status(400).json({ error: 'Password must be at least 6 characters.' })
+  }
+  if (users.some((item) => item.email === email)) {
+    return response.status(409).json({ error: 'An account with this email already exists.' })
+  }
+
+  const newUser = {
+    id: `student-${Date.now()}`,
+    name,
+    email,
+    password,
+    role: 'student',
+  }
+  users.push(newUser)
+
+  const sessionUser = {
+    id: newUser.id,
+    name: newUser.name,
+    email: newUser.email,
+    role: newUser.role,
+  }
+  setSessionCookie(response, createSessionToken(sessionUser))
+  response.status(201).json({ user: sessionUser })
+})
+
 app.post('/api/auth/login', (request, response) => {
   const email = typeof request.body.email === 'string' ? request.body.email.trim().toLowerCase() : ''
   const password = typeof request.body.password === 'string' ? request.body.password : ''
