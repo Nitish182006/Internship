@@ -7,6 +7,7 @@
     "dev": "vite",
     "server": "node server.js",
     "chatbot": "python backend/chatbot.py",
+    "rag": "python -m uvicorn backend.rag_api:app --host 0.0.0.0 --port 8000",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"

@@ -15,6 +15,7 @@ export default function Dashboard({
   onDeleteStudent,
   onRetryFetch,
   allowMutations = false,
+  user,
 }) {
   const [showAddForm, setShowAddForm] = useState(true)
 
@@ -24,10 +25,10 @@ export default function Dashboard({
     <main className="dashboard">
       <section className="dashboard-header" aria-label="Dashboard overview">
         <div>
-          <span className="dashboard-kicker">Academic Operations</span>
-          <h1 className="dashboard-title">Student Directory</h1>
+          <span className="dashboard-kicker">Your academic workspace</span>
+          <h1 className="dashboard-title">Welcome back, {user?.name?.split(' ')[0] || 'Student'}.</h1>
           <p className="dashboard-subtitle">
-            Browse live records from the local Express API, search across students, switch layouts, enroll new entries, or remove records.
+            Stay on top of your studies, explore your student community, and turn your resources into progress.
           </p>
         </div>
 
@@ -45,6 +46,24 @@ export default function Dashboard({
             <strong className="stat-value">{localStudentCount}</strong>
           </div>
         </div>
+      </section>
+
+      <section className="productivity-grid" aria-label="Study overview">
+        <article className="productivity-card productivity-card--accent">
+          <span className="productivity-icon">✦</span>
+          <div><small>AI study partner</small><strong>Ask anything from your notes</strong></div>
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('scholarhub-open-assistant', { detail: 'chat' }))}>Open assistant →</button>
+        </article>
+        <article className="productivity-card">
+          <span className="productivity-icon productivity-icon--cyan">▤</span>
+          <div><small>Resource library</small><strong>{students.length} student records available</strong></div>
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('scholarhub-open-assistant', { detail: 'documents' }))}>Manage documents →</button>
+        </article>
+        <article className="productivity-card">
+          <span className="productivity-icon productivity-icon--green">↗</span>
+          <div><small>Daily focus</small><strong>Small progress compounds</strong></div>
+          <span className="progress-track"><span /></span>
+        </article>
       </section>
 
       <section className="toolbar" aria-label="Search and view controls">

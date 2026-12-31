@@ -23,7 +23,9 @@ app.use((request, response, next) => {
 })
 
 const COOKIE_NAME = 'scholarhub_session'
-const sessions = new Map()
+const SESSION_MAX_AGE_SECONDS = 28800
+const SESSION_SECRET =
+  process.env.SESSION_SECRET || 'scholarhub-development-session-secret'
 
 const users = [
   {
@@ -58,10 +60,54 @@ function parseCookies(cookieHeader = '') {
   )
 }
 
+function encodeSession(value) {
+  return Buffer.from(JSON.stringify(value)).toString('base64url')
+}
+
+function createSessionToken(user) {
+  const payload = encodeSession({
+    user,
+    expiresAt: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
+  })
+  const signature = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(payload)
+    .digest('base64url')
+
+  return `${payload}.${signature}`
+}
+
+function verifySessionToken(token) {
+  const [payload, signature] = token.split('.')
+  if (!payload || !signature) return null
+
+  const expectedSignature = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(payload)
+    .digest('base64url')
+
+  if (
+    signature.length !== expectedSignature.length ||
+    !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature))
+  ) {
+    return null
+  }
+
+  try {
+    const session = JSON.parse(
+      Buffer.from(payload, 'base64url').toString('utf8'),
+    )
+    if (!session.user || session.expiresAt <= Date.now()) return null
+    return session
+  } catch {
+    return null
+  }
+}
+
 function getSession(request) {
   const cookies = parseCookies(request.headers.cookie)
-  const sessionId = cookies[COOKIE_NAME]
-  return sessionId ? sessions.get(sessionId) : null
+  const token = cookies[COOKIE_NAME]
+  return token ? verifySessionToken(token) : null
 }
 
 function requireAuth(request, response, next) {
@@ -82,10 +128,10 @@ function requireRole(role) {
   }
 }
 
-function setSessionCookie(response, sessionId) {
+function setSessionCookie(response, token) {
   response.setHeader(
     'Set-Cookie',
-    `${COOKIE_NAME}=${encodeURIComponent(sessionId)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=28800`,
+    `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SECONDS}`,
   )
 }
 
@@ -154,17 +200,14 @@ app.post('/api/auth/login', (request, response) => {
     return response.status(401).json({ error: 'Invalid email or password.' })
   }
 
-  const sessionId = crypto.randomBytes(32).toString('hex')
-  sessions.set(sessionId, {
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    },
-  })
-  setSessionCookie(response, sessionId)
-  response.json({ user: sessions.get(sessionId).user })
+  const sessionUser = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  }
+  setSessionCookie(response, createSessionToken(sessionUser))
+  response.json({ user: sessionUser })
 })
 
 app.get('/api/auth/me', requireAuth, (request, response) => {
@@ -172,8 +215,6 @@ app.get('/api/auth/me', requireAuth, (request, response) => {
 })
 
 app.post('/api/auth/logout', requireAuth, (request, response) => {
-  const cookies = parseCookies(request.headers.cookie)
-  sessions.delete(cookies[COOKIE_NAME])
   response.setHeader(
     'Set-Cookie',
     `${COOKIE_NAME}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`,

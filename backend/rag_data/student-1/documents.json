@@ -1,0 +1,26 @@
+[
+  {
+    "id": "9086efb2-4640-4f85-bf02-667007e518f5",
+    "name": "NitishH_Mobileapplication_certificate.pdf",
+    "status": "failed",
+    "pages": 0,
+    "chunks": 0,
+    "error": "bad character range a-Z at position 1"
+  },
+  {
+    "id": "0e2022a8-d180-4736-bd24-3c2cd29223da",
+    "name": "NitishH_MobileApplication_certificates.pdf",
+    "status": "failed",
+    "pages": 0,
+    "chunks": 0,
+    "error": "bad character range a-Z at position 1"
+  },
+  {
+    "id": "ac22795a-2ca8-427d-b014-916b56a1abe9",
+    "name": "NitishH_MobileApplication_certificates.pdf",
+    "status": "failed",
+    "pages": 0,
+    "chunks": 0,
+    "error": "bad character range a-Z at position 1"
+  }
+]

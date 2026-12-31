@@ -1,4 +1,4 @@
-export const STUDENTS_API_URL = 'http://localhost:3000/api/students'
+export const STUDENTS_API_URL = '/api/students'
 
 export async function loadStudentsRequest(
   signal,

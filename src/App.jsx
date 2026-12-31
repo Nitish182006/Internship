@@ -4,6 +4,7 @@ import Dashboard from './components/Dashboard'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import ChatbotWidget from './components/ChatbotWidget'
+import Sidebar from './components/Sidebar'
 import {
   addStudentRequest,
   deleteStudentRequest,
@@ -87,6 +88,12 @@ export default function App({ allowMutations = false, adminMode = false }) {
 
   return (
     <div className="app-shell">
+      <Sidebar
+        user={user}
+        onLogout={handleLogout}
+        onOpenAssistant={(tab) => window.dispatchEvent(new CustomEvent('scholarhub-open-assistant', { detail: tab }))}
+      />
+      <div className="app-content">
       <Navbar
         totalStudents={students.length}
         viewMode={viewMode}
@@ -110,6 +117,7 @@ export default function App({ allowMutations = false, adminMode = false }) {
         onDeleteStudent={handleDeleteStudent}
         onRetryFetch={handleReloadStudents}
         allowMutations={allowMutations}
+        user={user}
       />
 
       <Footer
@@ -117,6 +125,7 @@ export default function App({ allowMutations = false, adminMode = false }) {
         visibleStudents={filteredStudents.length}
       />
       <ChatbotWidget />
+      </div>
     </div>
   )
 }
